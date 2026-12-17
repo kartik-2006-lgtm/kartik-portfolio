@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kartik — Creative Developer, 3D for the Web</title>
+<meta name="description" content="Kartik is a creative developer building real-time 3D experiences for the web with WebGL, Three.js and React Three Fiber." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0B0E14; --surface:#141922; --text:#E7EAF0; --muted:#8A93A6; --accent:#8FD3FF;
+    --line:rgba(231,234,240,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg);scroll-behavior:smooth}
+  body{font-family:"Space Grotesk",system-ui,sans-serif;color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;letter-spacing:.02em;color:var(--muted)}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  header{position:fixed;inset:0 0 auto 0;z-index:10;backdrop-filter:blur(10px);background:rgba(11,14,20,.6);border-bottom:1px solid var(--line)}
+  nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:700;letter-spacing:-.02em;font-size:18px}
+  .logo span{color:var(--accent)}
+  .navlinks{display:flex;gap:28px}
+  .navlinks a{font-size:14px;color:var(--muted);transition:color .2s}
+  .navlinks a:hover,.navlinks a:focus-visible{color:var(--text)}
+
+  .hero{position:relative;min-height:100svh;display:flex;align-items:center}
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hero .wrap{position:relative;z-index:2;width:100%;pointer-events:none}
+  .hero-inner{max-width:640px;display:flex;flex-direction:column;gap:24px;padding-top:64px}
+  .hero-inner > *{opacity:0;transform:translateY(16px);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+  .hero-inner > *:nth-child(2){animation-delay:.1s}
+  .hero-inner > *:nth-child(3){animation-delay:.2s}
+  .hero-inner > *:nth-child(4){animation-delay:.3s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  h1{font-size:clamp(44px,8vw,92px);line-height:.98;letter-spacing:-.045em;font-weight:600;text-wrap:balance}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lede{font-size:18px;color:var(--muted);max-width:480px;text-wrap:pretty}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap;pointer-events:auto}
+  .btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;font-weight:500;font-size:15px;transition:transform .2s, background .2s, border-color .2s}
+  .btn-primary{background:var(--accent);color:var(--bg)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--muted)}
+  .btn:focus-visible,.card:focus-visible,.navlinks a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .hint{position:absolute;bottom:28px;right:24px;z-index:2}
+
+  section{padding:120px 0}
+  .sec-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:48px;flex-wrap:wrap}
+  h2{font-size:clamp(32px,5vw,52px);letter-spacing:-.035em;font-weight:600;line-height:1.05}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:20px}
+  @media(min-width:760px){.grid{grid-template-columns:repeat(6,1fr)}.card:nth-child(1){grid-column:span 6}.card:nth-child(2),.card:nth-child(3){grid-column:span 3}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .3s, transform .3s}
+  .card:hover{border-color:rgba(143,211,255,.35);transform:translateY(-4px)}
+  .media{aspect-ratio:16/10;overflow:hidden;background:var(--bg)}
+  .card:nth-child(1) .media{aspect-ratio:16/8}
+  .media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+  .card:hover .media img{transform:scale(1.04)}
+  .body{display:flex;flex-direction:column;gap:12px;padding:24px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  h3{font-size:22px;letter-spacing:-.02em;font-weight:600}
+  .body p{color:var(--muted);font-size:15px;text-wrap:pretty}
+  .tags{display:flex;gap:8px;flex-wrap:wrap}
+  .tag{border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  .arrow{color:var(--accent);transition:transform .3s}
+  .card:hover .arrow{transform:translate(3px,-3px)}
+
+  .about{display:grid;gap:40px;grid-template-columns:1fr;border-top:1px solid var(--line)}
+  @media(min-width:760px){.about{grid-template-columns:1fr 1.4fr}}
+  .about p{font-size:20px;color:var(--muted);text-wrap:pretty}
+  .about p strong{color:var(--text);font-weight:500}
+  .stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+
+  .contact{border-top:1px solid var(--line);text-align:center}
+  .contact .wrap{display:flex;flex-direction:column;align-items:center;gap:28px}
+  .mail{font-size:clamp(28px,6vw,72px);font-weight:600;letter-spacing:-.04em;line-height:1;border-bottom:2px solid var(--line);padding-bottom:8px;transition:color .2s,border-color .2s;word-break:break-all}
+  .mail:hover,.mail:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
+  .socials{display:flex;gap:24px}
+  .socials a:hover{color:var(--text)}
+  footer{border-top:1px solid var(--line);padding:28px 0}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  @media(max-width:640px){.navlinks a:not(:last-child){display:none}.hint{display:none}section{padding:88px 0}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero-inner > *{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="Primary">
+    <a href="#top" class="logo">kartik<span>.</span>dev</a>
+    <div class="navlinks">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" aria-label="Introduction" style="padding:0">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="hero-inner">
+        <p class="mono">Creative developer — available for 2027</p>
+        <h1>Kartik builds the web in <em>three dimensions.</em></h1>
+        <p class="lede">Real-time 3D experiences, product configurators and interactive worlds — engineered with WebGL, Three.js and React Three Fiber to run smooth on every screen.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#work">View projects <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="#contact">Get in touch</a>
+        </div>
+      </div>
+    </div>
+    <p class="mono hint" aria-hidden="true">Move your cursor ↗</p>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Selected 3D work</h2>
+        <p class="mono">Three projects · 2025—2026</p>
+      </div>
+      <div class="grid">
+        <a class="card" href="#contact">
+          <div class="media"><img src="./img/orbit.jpg" alt="Translucent headphones rendered in a 3D product configurator" /></div>
+          <div class="body">
+            <div class="row"><h3>Orbit — Product Configurator</h3><span class="arrow" aria-hidden="true">↗</span></div>
+            <p>A real-time headphone configurator with physically based materials, live colorways and AR handoff. Loads under 2 MB and holds 60fps on mid-range phones.</p>
+            <div class="tags mono"><span class="tag">React Three Fiber</span><span class="tag">GLSL</span><span class="tag">WebXR</span></div>
+          </div>
+        </a>
+        <a class="card" href="#contact">
+          <div class="media"><img src="./img/terrain.jpg" alt="Glowing wireframe procedural terrain at night" /></div>
+          <div class="body">
+            <div class="row"><h3>Contour — Data Terrain</h3><span class="arrow" aria-hidden="true">↗</span></div>
+            <p>Climate datasets turned into explorable procedural landscapes with GPU-driven displacement.</p>
+            <div class="tags mono"><span class="tag">Three.js</span><span class="tag">WebGPU</span></div>
+          </div>
+        </a>
+        <a class="card" href="#contact">
+          <div class="media"><img src="./img/gallery.jpg" alt="First-person view of a virtual 3D art gallery" /></div>
+          <div class="body">
+            <div class="row"><h3>Atrium — Virtual Gallery</h3><span class="arrow" aria-hidden="true">↗</span></div>
+            <p>A walkable online exhibition space with baked lighting and spatial audio.</p>
+            <div class="tags mono"><span class="tag">Rapier</span><span class="tag">Blender</span></div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="wrap about">
+    <h2>About</h2>
+    <div>
+      <p>I&apos;m <strong>Kartik</strong>, a developer who sits between engineering and design. I care about the parts of 3D most people skip — <strong>load time, frame budget and accessibility</strong> — so immersive work stays fast and usable.</p>
+      <div class="stack mono">
+        <span class="tag">TypeScript</span><span class="tag">Next.js</span><span class="tag">Three.js</span><span class="tag">R3F</span><span class="tag">GLSL</span><span class="tag">Blender</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <p class="mono">Have a project in mind?</p>
+      <a class="mail" href="mailto:hello@kartik.dev">hello@kartik.dev</a>
+      <div class="socials mono">
+        <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://x.com" target="_blank" rel="noopener">X / Twitter</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap mono"><span>© 2026 Kartik</span><span>Built with WebGL</span></div>
+</footer>
+
+<script type="module">
+  import * as THREE from 'https://esm.sh/three@0.170.0';
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.set(0, 0, 9);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const knotGeo = new THREE.TorusKnotGeometry(1.6, 0.48, 220, 28, 2, 3);
+  const solid = new THREE.Mesh(knotGeo, new THREE.MeshStandardMaterial({ color: 0x141922, metalness: 0.7, roughness: 0.25 }));
+  const wire = new THREE.Mesh(knotGeo, new THREE.MeshBasicMaterial({ color: 0x8FD3FF, wireframe: true, transparent: true, opacity: 0.18 }));
+  wire.scale.setScalar(1.002);
+  group.add(solid, wire);
+
+  const pts = new THREE.BufferGeometry();
+  const n = 600, arr = new Float32Array(n * 3);
+  for (let i = 0; i < n * 3; i++) arr[i] = (Math.random() - 0.5) * 22;
+  pts.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  const stars = new THREE.Points(pts, new THREE.PointsMaterial({ color: 0x8A93A6, size: 0.025 }));
+  scene.add(stars);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+  const key = new THREE.PointLight(0x8FD3FF, 60); key.position.set(4, 3, 5); scene.add(key);
+  const rim = new THREE.PointLight(0xE7EAF0, 30); rim.position.set(-5, -2, 2); scene.add(rim);
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const wide = w > 760;
+    group.position.set(wide ? 2.8 : 0, wide ? 0 : 1.6, 0);
+    group.scale.setScalar(wide ? 1 : 0.7);
+  }
+  addEventListener('resize', resize); resize();
+
+  const target = { x: 0, y: 0 };
+  addEventListener('pointermove', e => {
+    target.x = (e.clientX / innerWidth - 0.5) * 2;
+    target.y = (e.clientY / innerHeight - 0.5) * 2;
+  });
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clock = new THREE.Clock();
+  function tick() {
+    const t = clock.getElapsedTime();
+    group.rotation.y += ((reduce ? 0 : t * 0.15) + target.x * 0.6 - group.rotation.y) * 0.05;
+    group.rotation.x += (target.y * 0.4 - group.rotation.x) * 0.05;
+    stars.rotation.y = t * 0.01;
+    key.position.x = 4 + target.x * 2;
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>
